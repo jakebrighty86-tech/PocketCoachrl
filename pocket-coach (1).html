@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>Pocket Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --jet-black: #F0F4F8;
+  --jet-dark: #FFFFFF;
+  --jet-card: #FFFFFF;
+  --jet-border: #E2E8F0;
+  --jet-blue: #1D6FEB;
+  --jet-blue-light: #3B82F6;
+  --jet-gold: #D97706;
+  --jet-gold-dim: #B45309;
+  --jet-red: #DC2626;
+  --jet-green: #16A34A;
+  --jet-text: #0F172A;
+  --jet-muted: #64748B;
+  --jet-sub: #94A3B8;
+  --radius: 10px;
+  --font-head: 'Barlow Condensed', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #F0F4F8; color: var(--jet-text); font-family: var(--font-body); }
+body { overflow-x: hidden; }
+
+/* ─── SPLASH ─────────────────────────────────────────── */
+#splash {
+  position: fixed; inset: 0; background: #F0F4F8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 9999; gap: 0;
+}
+.splash-logo {
+  width: 90px; height: 90px;
+  background: var(--jet-blue);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 60px rgba(29,111,235,0.3);
+  animation: pulseLogo 2s ease-in-out infinite;
+}
+@keyframes pulseLogo { 0%,100%{box-shadow:0 0 40px rgba(29,111,235,0.25)} 50%{box-shadow:0 0 80px rgba(29,111,235,0.45)} }
+.splash-logo svg { width: 48px; height: 48px; fill: #fff; }
+.splash-title {
+  font-family: var(--font-head); font-size: 52px; font-weight: 900;
+  letter-spacing: -1px; line-height: 1; color: var(--jet-text);
+}
+.splash-sub { font-size: 13px; color: var(--jet-muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; font-family: var(--font-head); }
+.splash-club { font-size: 11px; color: var(--jet-blue); letter-spacing: 2px; text-transform: uppercase; margin-top: 20px; }
+.splash-loading { margin-top: 50px; display: flex; gap: 6px; }
+.splash-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--jet-blue); animation: bounce 1.2s ease-in-out infinite; }
+.splash-dot:nth-child(2){ animation-delay:.2s } .splash-dot:nth-child(3){ animation-delay:.4s }
+@keyframes bounce { 0%,80%,100%{transform:scale(0.8);opacity:.4} 40%{transform:scale(1.2);opacity:1} }
+
+/* ─── FIREBASE SETUP SCREEN ──────────────────────────── */
+#firebase-setup {
+  display: none; min-height: 100vh;
+  background: #F0F4F8;
+  padding: 40px 20px;
+}
+.setup-card {
+  max-width: 500px; margin: 0 auto;
+  background: #FFFFFF; border-radius: 16px;
+  border: 1px solid var(--jet-border); padding: 32px 28px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.setup-card h2 { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 6px; color: var(--jet-text); }
+.setup-card p { color: var(--jet-muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+.setup-steps { counter-reset: step; display: flex; flex-direction: column; gap: 14px; margin-bottom: 28px; }
+.setup-step {
+  counter-increment: step;
+  background: rgba(29,111,235,0.05); border: 1px solid rgba(29,111,235,0.15);
+  border-radius: 10px; padding: 14px 16px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.setup-step::before {
+  content: counter(step);
+  background: var(--jet-blue); color: #fff;
+  font-family: var(--font-head); font-weight: 800; font-size: 15px;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.setup-step-content { font-size: 13px; color: var(--jet-muted); line-height: 1.5; }
+.setup-step-content b { color: var(--jet-text); display: block; margin-bottom: 2px; font-size: 14px; }
+.config-box {
+  background: #F8FAFC; border: 1px solid var(--jet-border);
+  border-radius: 10px; padding: 14px; margin-bottom: 20px;
+}
+.config-box label { font-size: 12px; color: var(--jet-muted); display: block; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+.config-box textarea {
+  width: 100%; background: transparent; border: none; color: var(--jet-text);
+  font-family: monospace; font-size: 12px; resize: vertical; min-height: 120px;
+  outline: none; line-height: 1.6;
+}
+.config-box textarea::placeholder { color: var(--jet-sub); }
+.btn-primary {
+  width: 100%; padding: 15px; background: var(--jet-blue);
+  color: #fff; border: none; border-radius: var(--radius);
+  font-family: var(--font-head); font-size: 18px; font-weight: 700;
+  cursor: pointer; transition: all .2s; letter-spacing: 1px;
+}
+.btn-primary:hover { background: var(--jet-blue-light); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+#config-error { color: var(--jet-red); font-size: 13px; margin-top: 12px; display: none; }
+
+/* ─── AUTH SCREEN ────────────────────────────────────── */
+#auth-screen {
+  display: none; min-height: 100vh;
+  background: #F0F4F8;
+  align-items: center; justify-content: center;
+  flex-direction: column; padding: 20px;
+}
+.auth-logo-wrap { text-align: center; margin-bottom: 32px; }
+.auth-logo { width: 64px; height: 64px; background: var(--jet-blue); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: 0 8px 32px rgba(29,111,235,0.25); }
+.auth-logo svg { width: 32px; fill: #fff; }
+.auth-title { font-family: var(--font-head); font-size: 36px; font-weight: 900; letter-spacing: -0.5px; color: var(--jet-text); }
+.auth-club { font-size: 11px; color: var(--jet-blue); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+.auth-card {
+  width: 100%; max-width: 400px;
+  background: #FFFFFF; border: 1px solid var(--jet-border);
+  border-radius: 16px; padding: 28px 24px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+.auth-tabs { display: flex; gap: 4px; background: #F0F4F8; border-radius: 8px; padding: 4px; margin-bottom: 24px; }
+.auth-tab {
+  flex: 1; padding: 10px; text-align: center;
+  font-family: var(--font-head); font-size: 15px; font-weight: 700;
+  border-radius: 6px; cursor: pointer; transition: all .2s; color: var(--jet-muted);
+  border: none; background: none;
+}
+.auth-tab.active { background: var(--jet-blue); color: #fff; }
+.auth-input-group { margin-bottom: 16px; }
+.auth-input-group label { font-size: 12px; color: var(--jet-muted); display: block; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+.auth-input-group input {
+  width: 100%; background: #F8FAFC; border: 1px solid var(--jet-border);
+  border-radius: 8px; padding: 12px 14px; color: var(--jet-text);
+  font-family: var(--font-body); font-size: 15px; outline: none; transition: border-color .2s;
+}
+.auth-input-group input:focus { border-color: var(--jet-blue); background: #fff; }
+.auth-input-group input::placeholder { color: var(--jet-sub); }
+.auth-or { text-align: center; color: var(--jet-sub); font-size: 12px; margin: 20px 0; position: relative; }
+.auth-or::before, .auth-or::after { content: ''; position: absolute; top: 50%; width: 42%; height: 1px; background: var(--jet-border); }
+.auth-or::before { left: 0; } .auth-or::after { right: 0; }
+.btn-coach {
+  width: 100%; padding: 14px; background: transparent;
+  color: var(--jet-gold); border: 1.5px solid var(--jet-gold);
+  border-radius: var(--radius); font-family: var(--font-head);
+  font-size: 16px; font-weight: 700; cursor: pointer; transition: all .2s; letter-spacing: 1px;
+}
+.btn-coach:hover { background: rgba(217,119,6,0.08); }
+.coach-pin-row { display: flex; gap: 10px; }
+.coach-pin-row input { flex: 1; }
+.auth-error { color: var(--jet-red); font-size: 13px; margin-top: 10px; display: none; }
+.auth-success { color: var(--jet-green); font-size: 13px; margin-top: 10px; display: none; }
+
+/* ─── MAIN APP ───────────────────────────────────────── */
+#app { display: none; height: 100vh; flex-direction: column; }
+
+/* Header */
+.app-header {
+  background: #FFFFFF; border-bottom: 1px solid var(--jet-border);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0; box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+}
+.header-logo { width: 36px; height: 36px; background: var(--jet-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.header-logo svg { width: 20px; fill: #fff; }
+.header-info { flex: 1; min-width: 0; }
+.header-team { font-family: var(--font-head); font-size: 20px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--jet-text); }
+.header-season { font-size: 11px; color: var(--jet-muted); letter-spacing: 1px; }
+.header-role { font-family: var(--font-head); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; }
+.header-role.coach { background: rgba(217,119,6,0.1); color: var(--jet-gold); border: 1px solid rgba(217,119,6,0.25); }
+.header-role.parent { background: rgba(29,111,235,0.1); color: var(--jet-blue); border: 1px solid rgba(29,111,235,0.2); }
+.header-signout { background: none; border: none; color: var(--jet-sub); cursor: pointer; font-size: 20px; padding: 4px; flex-shrink: 0; }
+.header-signout:hover { color: var(--jet-red); }
+
+/* Nav */
+.app-nav {
+  background: #FFFFFF; border-bottom: 1px solid var(--jet-border);
+  display: flex; overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+}
+.app-nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex-shrink: 0; padding: 12px 16px;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--jet-muted); cursor: pointer; font-family: var(--font-head);
+  font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  transition: all .2s; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.nav-btn span.nav-icon { font-size: 18px; }
+.nav-btn.active { color: var(--jet-blue); border-bottom-color: var(--jet-blue); }
+.nav-btn .badge { background: var(--jet-red); color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 10px; }
+
+/* Pages */
+.page-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; background: #F0F4F8; }
+.page { display: none; padding: 16px; }
+.page.active { display: block; }
+
+/* Cards */
+.card {
+  background: #FFFFFF; border: 1px solid var(--jet-border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.card-title {
+  font-family: var(--font-head); font-size: 13px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--jet-muted);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+}
+.section-title {
+  font-family: var(--font-head); font-size: 22px; font-weight: 800;
+  margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;
+  color: var(--jet-text);
+}
+
+/* ─── GAME DAY / SCOREBOARD ───────────────────────────── */
+.scoreboard {
+  background: linear-gradient(135deg, #1D6FEB 0%, #1448B0 100%);
+  border-radius: 14px; padding: 20px 16px; margin-bottom: 14px;
+  box-shadow: 0 8px 32px rgba(29,111,235,0.25);
+}
+.score-teams { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.score-team { flex: 1; text-align: center; }
+.score-team-name { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--jet-muted); margin-bottom: 4px; }
+.score-num { font-family: var(--font-head); font-size: 64px; font-weight: 900; line-height: 1; }
+.score-num.us { color: var(--jet-gold); }
+.score-num.them { color: var(--jet-text); }
+.score-divider { font-family: var(--font-head); font-size: 28px; font-weight: 900; color: var(--jet-border); flex-shrink: 0; }
+.score-meta { text-align: center; font-size: 12px; color: var(--jet-muted); margin-bottom: 12px; }
+.score-period { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--jet-text); }
+.score-btns { display: flex; gap: 8px; }
+.score-btn { flex: 1; padding: 10px 6px; border-radius: 8px; border: none; cursor: pointer; font-family: var(--font-head); font-size: 14px; font-weight: 700; transition: all .15s; }
+.score-btn.us { background: rgba(255,184,0,0.15); color: var(--jet-gold); border: 1px solid rgba(255,184,0,0.3); }
+.score-btn.them { background: rgba(255,255,255,0.05); color: var(--jet-muted); border: 1px solid var(--jet-border); }
+.score-btn:active { transform: scale(0.95); }
+.clock-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.clock-display { flex: 1; background: #F8FAFC; border: 1px solid var(--jet-border); border-radius: 10px; padding: 14px; text-align: center; }
+.clock-time { font-family: var(--font-head); font-size: 40px; font-weight: 900; letter-spacing: 2px; }
+.clock-time.running { color: var(--jet-green); }
+.clock-time.paused { color: var(--jet-gold); }
+.clock-label { font-size: 11px; color: var(--jet-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+.clock-btns { display: flex; flex-direction: column; gap: 6px; }
+.clock-btn { padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; font-family: var(--font-head); font-size: 13px; font-weight: 700; transition: all .15s; white-space: nowrap; }
+.clock-btn.start { background: var(--jet-green); color: #fff; }
+.clock-btn.pause { background: var(--jet-gold); color: #000; }
+.clock-btn.end { background: rgba(230,48,48,0.15); color: var(--jet-red); border: 1px solid rgba(230,48,48,0.3); }
+
+/* Game Setup */
+.game-setup-form { display: flex; flex-direction: column; gap: 12px; }
+.input-group { display: flex; flex-direction: column; gap: 5px; }
+.input-group label { font-size: 12px; color: var(--jet-muted); letter-spacing: 1px; text-transform: uppercase; }
+.input-group input, .input-group select {
+  background: #F8FAFC; border: 1px solid var(--jet-border);
+  border-radius: 8px; padding: 11px 12px; color: var(--jet-text);
+  font-family: var(--font-body); font-size: 15px; outline: none; transition: border-color .2s;
+}
+.input-group input:focus, .input-group select:focus { border-color: var(--jet-blue); background: #fff; }
+.input-group select { appearance: none; }
+.input-row { display: flex; gap: 10px; }
+.input-row .input-group { flex: 1; }
+.btn-action {
+  padding: 14px; background: var(--jet-blue); color: #fff;
+  border: none; border-radius: var(--radius); font-family: var(--font-head);
+  font-size: 16px; font-weight: 700; cursor: pointer; transition: all .2s;
+  letter-spacing: 1px; width: 100%;
+}
+.btn-action:hover { background: var(--jet-blue-light); }
+.btn-action.gold { background: var(--jet-gold); color: #000; }
+.btn-action.outline { background: transparent; border: 1.5px solid var(--jet-border); color: var(--jet-text); }
+.btn-action.danger { background: rgba(230,48,48,0.15); color: var(--jet-red); border: 1px solid rgba(230,48,48,0.3); }
+.btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 7px; width: auto; }
+
+/* ─── SQUAD ───────────────────────────────────────────── */
+.player-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--jet-border);
+}
+.player-row:last-child { border-bottom: none; }
+.player-avatar {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 16px; font-weight: 800; color: #fff;
+}
+.player-info { flex: 1; min-width: 0; }
+.player-name { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+.player-meta { font-size: 12px; color: var(--jet-muted); margin-top: 1px; }
+.player-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.pill { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; font-family: var(--font-head); letter-spacing: 1px; }
+.pill.green { background: rgba(46,204,113,0.15); color: var(--jet-green); border: 1px solid rgba(46,204,113,0.3); }
+.pill.red { background: rgba(230,48,48,0.15); color: var(--jet-red); border: 1px solid rgba(230,48,48,0.3); }
+.pill.gold { background: rgba(255,184,0,0.15); color: var(--jet-gold); border: 1px solid rgba(255,184,0,0.3); }
+.pill.blue { background: rgba(29,111,235,0.1); color: var(--jet-blue); border: 1px solid rgba(29,111,235,0.25); }
+
+/* Field layout */
+.field-area {
+  background: linear-gradient(180deg, #1a4a1a 0%, #0d2a0d 100%);
+  border: 1px solid #2a5a2a; border-radius: 12px; padding: 14px;
+  margin-bottom: 12px; position: relative; overflow: hidden;
+}
+.field-area::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px); }
+.field-label { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 10px; position: relative; }
+.field-players { display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
+.field-player {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px; padding: 7px 10px; cursor: pointer; transition: all .15s;
+}
+.field-player:active { transform: scale(0.96); background: rgba(29,111,235,0.4); }
+.field-player .fp-num { font-family: var(--font-head); font-size: 11px; font-weight: 800; color: rgba(255,255,255,0.5); width: 16px; text-align: center; }
+.field-player .fp-name { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: #fff; }
+.field-player .fp-time { font-size: 11px; color: var(--jet-green); margin-left: 4px; }
+
+/* Bench */
+.bench-area { margin-bottom: 12px; }
+.bench-players { display: flex; flex-wrap: wrap; gap: 8px; }
+.bench-player {
+  display: flex; align-items: center; gap: 8px;
+  background: #F8FAFC; border: 1px solid var(--jet-border);
+  border-radius: 8px; padding: 7px 10px; cursor: pointer; transition: all .15s;
+}
+.bench-player:active { transform: scale(0.96); border-color: var(--jet-blue); }
+.bench-player .fp-name { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--jet-text); }
+
+/* Sub modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+  display: none; align-items: flex-end; justify-content: center; z-index: 500;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  background: #FFFFFF; border-top-left-radius: 20px; border-top-right-radius: 20px;
+  border-top: 1px solid var(--jet-border); padding: 24px 20px; width: 100%; max-width: 480px;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.15);
+}
+.modal-handle { width: 36px; height: 4px; background: var(--jet-border); border-radius: 2px; margin: -8px auto 20px; }
+.modal-title { font-family: var(--font-head); font-size: 22px; font-weight: 800; margin-bottom: 16px; color: var(--jet-text); }
+.modal-list { display: flex; flex-direction: column; gap: 8px; }
+.modal-player-btn {
+  display: flex; align-items: center; gap: 12px;
+  background: #F8FAFC; border: 1px solid var(--jet-border);
+  border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all .2s;
+}
+.modal-player-btn:hover, .modal-player-btn:active { border-color: var(--jet-blue); background: rgba(29,111,235,0.05); }
+
+/* ─── HISTORY ─────────────────────────────────────────── */
+.game-history-card {
+  background: #FFFFFF; border: 1px solid var(--jet-border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 10px; cursor: pointer;
+  transition: all .2s; box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.game-history-card:hover { border-color: var(--jet-blue); box-shadow: 0 4px 16px rgba(29,111,235,0.1); }
+.ghc-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ghc-score { font-family: var(--font-head); font-size: 28px; font-weight: 900; }
+.ghc-result { font-family: var(--font-head); font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.ghc-result.win { background: rgba(46,204,113,0.15); color: var(--jet-green); }
+.ghc-result.loss { background: rgba(230,48,48,0.15); color: var(--jet-red); }
+.ghc-result.draw { background: rgba(255,184,0,0.15); color: var(--jet-gold); }
+.ghc-meta { font-size: 12px; color: var(--jet-muted); }
+.ghc-vs { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--jet-text); }
+.season-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+.stat-tile { background: #FFFFFF; border: 1px solid var(--jet-border); border-radius: var(--radius); padding: 12px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+.stat-tile-num { font-family: var(--font-head); font-size: 32px; font-weight: 900; }
+.stat-tile-num.gold { color: var(--jet-gold); }
+.stat-tile-num.green { color: var(--jet-green); }
+.stat-tile-num.red { color: var(--jet-red); }
+.stat-tile-label { font-size: 10px; color: var(--jet-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+/* ─── RSVP ────────────────────────────────────────────── */
+.event-card {
+  background: #FFFFFF; border: 1px solid var(--jet-border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.event-header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
+.event-type-badge {
+  width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center;
+  justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.event-type-badge.game { background: rgba(29,111,235,0.1); border: 1px solid rgba(29,111,235,0.2); }
+.event-type-badge.training { background: rgba(22,163,74,0.1); border: 1px solid rgba(22,163,74,0.2); }
+.event-type-badge.other { background: rgba(217,119,6,0.1); border: 1px solid rgba(217,119,6,0.2); }
+.event-title { font-family: var(--font-head); font-size: 18px; font-weight: 800; color: var(--jet-text); }
+.event-meta { font-size: 12px; color: var(--jet-muted); margin-top: 2px; line-height: 1.6; }
+.rsvp-btns { display: flex; gap: 8px; }
+.rsvp-btn {
+  flex: 1; padding: 12px 6px; border-radius: 8px; border: 1.5px solid var(--jet-border);
+  background: transparent; cursor: pointer; font-family: var(--font-head); font-size: 14px;
+  font-weight: 700; color: var(--jet-muted); transition: all .2s; text-align: center;
+}
+.rsvp-btn.selected-yes { background: rgba(46,204,113,0.15); border-color: var(--jet-green); color: var(--jet-green); }
+.rsvp-btn.selected-maybe { background: rgba(255,184,0,0.15); border-color: var(--jet-gold); color: var(--jet-gold); }
+.rsvp-btn.selected-no { background: rgba(230,48,48,0.15); border-color: var(--jet-red); color: var(--jet-red); }
+.rsvp-summary { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.rsvp-tally { font-size: 12px; font-family: var(--font-head); font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.rsvp-tally.yes { background: rgba(46,204,113,0.15); color: var(--jet-green); }
+.rsvp-tally.maybe { background: rgba(255,184,0,0.15); color: var(--jet-gold); }
+.rsvp-tally.no { background: rgba(230,48,48,0.15); color: var(--jet-red); }
+.rsvp-tally.pending { background: rgba(255,255,255,0.07); color: var(--jet-muted); }
+
+/* ─── MESSAGE BOARD ───────────────────────────────────── */
+.post-card { background: #FFFFFF; border: 1px solid var(--jet-border); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+.post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.post-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 14px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.post-author-name { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--jet-text); }
+.post-time { font-size: 11px; color: var(--jet-muted); }
+.post-role { font-family: var(--font-head); font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; margin-left: 4px; }
+.post-role.coach { background: rgba(217,119,6,0.1); color: var(--jet-gold); }
+.post-role.parent { background: rgba(29,111,235,0.1); color: var(--jet-blue); }
+.post-pinned { color: var(--jet-gold); font-size: 14px; margin-left: auto; }
+.post-body { font-size: 15px; line-height: 1.6; margin-bottom: 12px; color: var(--jet-text); }
+.post-actions { display: flex; gap: 8px; }
+.post-action-btn { background: none; border: 1px solid var(--jet-border); border-radius: 6px; padding: 5px 12px; color: var(--jet-muted); font-size: 12px; cursor: pointer; font-family: var(--font-body); transition: all .2s; }
+.post-action-btn:hover { border-color: var(--jet-blue); color: var(--jet-blue); background: rgba(29,111,235,0.05); }
+.comment { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--jet-border); }
+.comment-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0; }
+.comment-body { flex: 1; }
+.comment-author { font-family: var(--font-head); font-size: 13px; font-weight: 700; color: var(--jet-text); }
+.comment-text { font-size: 13px; color: var(--jet-muted); line-height: 1.5; margin-top: 2px; }
+.compose-area { background: #FFFFFF; border: 1px solid var(--jet-border); border-radius: 12px; padding: 14px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); }
+.compose-area textarea { width: 100%; background: none; border: none; color: var(--jet-text); font-family: var(--font-body); font-size: 15px; resize: none; outline: none; min-height: 60px; }
+.compose-area textarea::placeholder { color: var(--jet-sub); }
+.compose-footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* ─── CANTEEN ─────────────────────────────────────────── */
+.canteen-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--jet-border); }
+.canteen-row:last-child { border-bottom: none; }
+.canteen-date { flex: 1; }
+.canteen-date-main { font-family: var(--font-head); font-size: 16px; font-weight: 700; }
+.canteen-date-sub { font-size: 12px; color: var(--jet-muted); }
+.canteen-slots { display: flex; gap: 6px; }
+.canteen-slot { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-family: var(--font-head); font-weight: 700; cursor: pointer; transition: all .2s; border: 1.5px solid; }
+.canteen-slot.filled { background: rgba(46,204,113,0.15); border-color: var(--jet-green); color: var(--jet-green); }
+.canteen-slot.empty { background: transparent; border-color: var(--jet-border); color: var(--jet-muted); }
+.canteen-slot.mine { background: rgba(29,111,235,0.1); border-color: var(--jet-blue); color: var(--jet-blue); }
+
+/* ─── FEED / EVENTS ───────────────────────────────────── */
+.feed-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--jet-border); align-items: flex-start; }
+.feed-item:last-child { border-bottom: none; }
+.feed-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.feed-content { flex: 1; }
+.feed-text { font-size: 14px; line-height: 1.5; }
+.feed-time { font-size: 11px; color: var(--jet-sub); margin-top: 2px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #0F172A; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 30px; padding: 10px 20px;
+  font-size: 14px; color: #fff; opacity: 0;
+  transition: all .3s; z-index: 9000; white-space: nowrap;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Misc */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--jet-muted); }
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 10px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+.divider { height: 1px; background: var(--jet-border); margin: 14px 0; }
+.liveIndicator { width: 8px; height: 8px; background: var(--jet-green); border-radius: 50%; display: inline-block; animation: livePulse 1.5s ease-in-out infinite; margin-right: 6px; }
+@keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+/* Setup-team screen */
+#setup-team { display: none; padding: 20px; background: #F0F4F8; min-height: 100vh; }
+.setup-team-card { max-width: 440px; margin: 0 auto; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--jet-border); border-radius: 2px; }
+
+input[type=number] { -moz-appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button { display: none; }
+
+@media (min-width: 600px) {
+  .page { max-width: 600px; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+  </div>
+  <div class="splash-title">POCKET COACH</div>
+  <div class="splash-sub">Game Day Manager</div>
+  <div class="splash-club">Junior Rugby League</div>
+  <div class="splash-loading"><div class="splash-dot"></div><div class="splash-dot"></div><div class="splash-dot"></div></div>
+</div>
+
+<!-- FIREBASE SETUP -->
+<div id="firebase-setup">
+  <div class="setup-card">
+    <h2>⚙️ Connect Firebase</h2>
+    <p>Pocket Coach uses Firebase to sync data in real-time across all devices. Paste your Firebase config below to get started.</p>
+    <div class="setup-steps">
+      <div class="setup-step"><div class="setup-step-content"><b>Create a Firebase Project</b>Go to console.firebase.google.com → Add project → give it a name</div></div>
+      <div class="setup-step"><div class="setup-step-content"><b>Enable Authentication</b>Build → Authentication → Sign-in method → Enable Email/Password</div></div>
+      <div class="setup-step"><div class="setup-step-content"><b>Enable Firestore</b>Build → Firestore Database → Create database → Start in test mode</div></div>
+      <div class="setup-step"><div class="setup-step-content"><b>Get your config</b>Project Settings → Your apps → Add app (Web) → Copy the firebaseConfig object</div></div>
+    </div>
+    <div class="config-box">
+      <label>Paste firebaseConfig object here</label>
+      <textarea id="firebase-config-input" placeholder='const firebaseConfig = {
+  apiKey: "AIzaSy...",
+  authDomain: "your-app.firebaseapp.com",
+  projectId: "your-app",
+  storageBucket: "your-app.appspot.com",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abc123"
+};'></textarea>
+    </div>
+    <button class="btn-primary" onclick="applyFirebaseConfig()">🔗 Connect & Launch</button>
+    <div id="config-error"></div>
+  </div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen" style="display:none;min-height:100vh;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;">
+  <div class="auth-logo-wrap">
+    <div class="auth-logo"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="white"/></svg></div>
+    <div class="auth-title">POCKET COACH</div>
+    <div class="auth-club">Junior Rugby League</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Register</button>
+    </div>
+
+    <!-- Sign In -->
+    <div id="panel-signin">
+      <div class="auth-input-group"><label>Email</label><input type="email" id="si-email" placeholder="your@email.com" autocomplete="email"/></div>
+      <div class="auth-input-group"><label>Password</label><input type="password" id="si-pass" placeholder="••••••••" autocomplete="current-password"/></div>
+      <button class="btn-primary" onclick="signIn()">Sign In as Parent</button>
+      <div class="auth-or">or</div>
+      <div class="coach-pin-row">
+        <div class="auth-input-group" style="flex:1"><label>Coach PIN</label><input type="password" id="coach-pin" placeholder="Enter coach PIN" autocomplete="off"/></div>
+      </div>
+      <button class="btn-coach" onclick="signInCoach()" style="margin-top:8px">🏉 Coach Access</button>
+      <div class="auth-error" id="si-error"></div>
+    </div>
+
+    <!-- Register -->
+    <div id="panel-signup" style="display:none">
+      <div class="auth-input-group"><label>Your Name</label><input type="text" id="su-name" placeholder="First & last name"/></div>
+      <div class="auth-input-group"><label>Child's Name</label><input type="text" id="su-child" placeholder="Player's name"/></div>
+      <div class="auth-input-group"><label>Team Code</label><input type="text" id="su-code" placeholder="Get this from your coach" style="text-transform:uppercase"/></div>
+      <div class="auth-input-group"><label>Email</label><input type="email" id="su-email" placeholder="your@email.com" autocomplete="email"/></div>
+      <div class="auth-input-group"><label>Password (min 6 chars)</label><input type="password" id="su-pass" placeholder="••••••••" autocomplete="new-password"/></div>
+      <button class="btn-primary" onclick="signUp()">Create Parent Account</button>
+      <div class="auth-error" id="su-error"></div>
+      <div class="auth-success" id="su-success"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP TEAM (Coach first launch) -->
+<div id="setup-team">
+  <div class="setup-team-card">
+    <div style="text-align:center;margin-bottom:28px">
+      <div style="font-family:var(--font-head);font-size:36px;font-weight:900;margin-bottom:4px">🏉 NEW SEASON</div>
+      <div style="color:var(--jet-muted);font-size:14px">Set up your team to get started</div>
+    </div>
+    <div class="game-setup-form">
+      <div class="input-group"><label>Team Name</label><input type="text" id="st-team" placeholder="e.g. Jets U10s"/></div>
+      <div class="input-group"><label>Season</label><input type="text" id="st-season" placeholder="e.g. 2025"/></div>
+      <div class="input-group"><label>Coach Name</label><input type="text" id="st-coach" placeholder="Your name"/></div>
+      <div class="input-group"><label>Coach PIN (share this with parents)</label><input type="password" id="st-pin" placeholder="Choose a 4-digit PIN"/></div>
+      <div class="input-group"><label>Team Code (parents enter this to register)</label><input type="text" id="st-code" placeholder="e.g. JETS25" style="text-transform:uppercase"/></div>
+      <button class="btn-action gold" onclick="createTeam()">🚀 Create Team</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="app-header">
+    <div class="header-logo"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="white"/></svg></div>
+    <div class="header-info">
+      <div class="header-team" id="header-team-name">Pocket Coach</div>
+      <div class="header-season" id="header-season-name"></div>
+    </div>
+    <div class="header-role" id="header-role">COACH</div>
+    <button class="header-signout" onclick="signOut()" title="Sign out">⏏</button>
+  </div>
+  <div class="app-nav" id="main-nav"></div>
+  <div class="page-scroll">
+    <div class="page active" id="page-gameday"><!-- Game Day --></div>
+    <div class="page" id="page-stats"><!-- Stats (Coach only) --></div>
+    <div class="page" id="page-squad"><!-- Squad --></div>
+    <div class="page" id="page-history"><!-- History --></div>
+    <div class="page" id="page-rsvp"><!-- RSVP --></div>
+    <div class="page" id="page-board"><!-- Board --></div>
+    <div class="page" id="page-canteen"><!-- Canteen --></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="sub-modal" onclick="closeModal('sub-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="sub-modal-title">Substitute Player</div>
+    <div class="modal-list" id="sub-modal-list"></div>
+    <div style="height:16px"></div>
+    <button class="btn-action outline btn-sm" onclick="closeModal('sub-modal')">Cancel</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="game-detail-modal" onclick="closeModal('game-detail-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()" style="max-height:90vh">
+    <div class="modal-handle"></div>
+    <div id="game-detail-content"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut as fbSignOut, updateProfile } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, deleteDoc, getDocs, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ─── STATE ────────────────────────────────────────────
+let AUTH, DB, UNSUBSCRIBERS = [];
+let currentUser = null, userRole = 'parent', teamId = null, teamData = null;
+let gameState = null, clockInterval = null;
+let playerColors = {};
+
+const PLAYER_COLORS = ['#0057B8','#E63030','#2ECC71','#FFB800','#9B59B6','#E67E22','#1ABC9C','#E91E63','#3498DB','#F39C12','#27AE60','#8E44AD','#D35400','#16A085','#C0392B'];
+
+// ─── CONFIG FLOW ──────────────────────────────────────
+const STORED_CONFIG = localStorage.getItem('pc_firebase_config');
+if (STORED_CONFIG) {
+  initFirebase(JSON.parse(STORED_CONFIG));
+} else {
+  setTimeout(() => {
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('firebase-setup').style.display = 'block';
+  }, 1500);
+}
+
+window.applyFirebaseConfig = function() {
+  const raw = document.getElementById('firebase-config-input').value.trim();
+  let cfg;
+  try {
+    // Extract object from const firebaseConfig = {...} or just {...}
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('No config object found');
+    cfg = new Function('return ' + match[0])();
+    if (!cfg.apiKey || !cfg.projectId) throw new Error('Missing required fields');
+  } catch(e) {
+    const el = document.getElementById('config-error');
+    el.textContent = '❌ Invalid config: ' + e.message;
+    el.style.display = 'block';
+    return;
+  }
+  localStorage.setItem('pc_firebase_config', JSON.stringify(cfg));
+  document.getElementById('firebase-setup').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+  initFirebase(cfg);
+};
+
+function initFirebase(cfg) {
+  try {
+    const app = initializeApp(cfg);
+    AUTH = getAuth(app);
+    DB = getFirestore(app);
+    onAuthStateChanged(AUTH, handleAuthStateChange);
+  } catch(e) {
+    localStorage.removeItem('pc_firebase_config');
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('firebase-setup').style.display = 'block';
+    document.getElementById('config-error').textContent = '❌ Firebase init failed: ' + e.message;
+    document.getElementById('config-error').style.display = 'block';
+  }
+}
+
+// ─── AUTH STATE ────────────────────────────────────────
+async function handleAuthStateChange(user) {
+  document.getElementById('splash').style.display = 'none';
+
+  if (!user) {
+    showScreen('auth-screen');
+    return;
+  }
+
+  currentUser = user;
+
+  // Check if coach session stored
+  const coachSession = sessionStorage.getItem('pc_coach_team');
+  if (coachSession) {
+    userRole = 'coach';
+    teamId = coachSession;
+    await loadTeam();
+    return;
+  }
+
+  // Look up parent profile
+  const pRef = doc(DB, 'users', user.uid);
+  const pSnap = await getDoc(pRef);
+  if (pSnap.exists()) {
+    const pd = pSnap.data();
+    userRole = 'parent';
+    teamId = pd.teamId;
+    await loadTeam();
+  } else {
+    // New user — need team setup
+    showScreen('auth-screen');
+  }
+}
+
+function showScreen(id) {
+  ['splash','firebase-setup','auth-screen','setup-team','app'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  if (target) {
+    if (id === 'auth-screen') target.style.display = 'flex';
+    else if (id === 'app') target.style.display = 'flex';
+    else target.style.display = 'block';
+  }
+}
+
+// ─── SIGN IN / UP ──────────────────────────────────────
+window.switchAuthTab = function(tab) {
+  document.getElementById('tab-signin').classList.toggle('active', tab==='signin');
+  document.getElementById('tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('panel-signin').style.display = tab==='signin'?'block':'none';
+  document.getElementById('panel-signup').style.display = tab==='signup'?'block':'none';
+};
+
+window.signIn = async function() {
+  const email = document.getElementById('si-email').value.trim();
+  const pass = document.getElementById('si-pass').value;
+  const errEl = document.getElementById('si-error');
+  errEl.style.display = 'none';
+  if (!email || !pass) { showError(errEl,'Please enter email and password'); return; }
+  try {
+    await signInWithEmailAndPassword(AUTH, email, pass);
+  } catch(e) {
+    showError(errEl, friendlyAuthError(e.code));
+  }
+};
+
+window.signInCoach = async function() {
+  const pin = document.getElementById('coach-pin').value.trim();
+  const errEl = document.getElementById('si-error');
+  errEl.style.display = 'none';
+  if (!pin) { showError(errEl,'Enter your coach PIN'); return; }
+
+  // Find team by PIN
+  try {
+    const teamsRef = collection(DB, 'teams');
+    const q = query(teamsRef, where('pin', '==', pin));
+    const snap = await getDocs(q);
+    if (snap.empty) { showError(errEl,'Invalid PIN — check with your club admin'); return; }
+    const teamDoc = snap.docs[0];
+    teamId = teamDoc.id;
+    teamData = teamDoc.data();
+    userRole = 'coach';
+
+    // Sign in anonymously to Firebase for coach (or use existing)
+    if (!AUTH.currentUser) {
+      const { signInAnonymously } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+      await signInAnonymously(AUTH);
+    }
+    sessionStorage.setItem('pc_coach_team', teamId);
+    await loadApp();
+  } catch(e) {
+    showError(errEl,'Error: ' + e.message);
+  }
+};
+
+window.signUp = async function() {
+  const name = document.getElementById('su-name').value.trim();
+  const child = document.getElementById('su-child').value.trim();
+  const code = document.getElementById('su-code').value.trim().toUpperCase();
+  const email = document.getElementById('su-email').value.trim();
+  const pass = document.getElementById('su-pass').value;
+  const errEl = document.getElementById('su-error');
+  const sucEl = document.getElementById('su-success');
+  errEl.style.display = 'none'; sucEl.style.display = 'none';
+
+  if (!name||!child||!code||!email||!pass) { showError(errEl,'Please fill in all fields'); return; }
+  if (pass.length < 6) { showError(errEl,'Password must be at least 6 characters'); return; }
+
+  // Verify team code
+  const teamsRef = collection(DB, 'teams');
+  const q = query(teamsRef, where('code', '==', code));
+  const snap = await getDocs(q);
+  if (snap.empty) { showError(errEl,'Team code not found — check with your coach'); return; }
+  const teamDoc = snap.docs[0];
+
+  try {
+    const cred = await createUserWithEmailAndPassword(AUTH, email, pass);
+    await updateProfile(cred.user, { displayName: name });
+
+    // Save parent profile
+    await setDoc(doc(DB, 'users', cred.user.uid), {
+      name, childName: child, email,
+      teamId: teamDoc.id, role: 'parent',
+      createdAt: serverTimestamp()
+    });
+
+    // Add child to squad
+    const squadRef = collection(DB, 'teams', teamDoc.id, 'squad');
+    await addDoc(squadRef, {
+      name: child, parentName: name, parentId: cred.user.uid,
+      parentEmail: email, gamesPlayed: 0, isNew: true,
+      addedAt: serverTimestamp()
+    });
+
+    sucEl.textContent = '✅ Account created! Signing you in...';
+    sucEl.style.display = 'block';
+    // Auth state change will handle the rest
+  } catch(e) {
+    showError(errEl, friendlyAuthError(e.code));
+  }
+};
+
+window.signOut = async function() {
+  UNSUBSCRIBERS.forEach(u => u());
+  UNSUBSCRIBERS = [];
+  sessionStorage.removeItem('pc_coach_team');
+  if (clockInterval) clearInterval(clockInterval);
+  await fbSignOut(AUTH);
+  currentUser = null; teamId = null; teamData = null; userRole = 'parent';
+  showScreen('auth-screen');
+};
+
+function friendlyAuthError(code) {
+  const m = {
+    'auth/invalid-email':'Invalid email address',
+    'auth/user-not-found':'No account with that email',
+    'auth/wrong-password':'Incorrect password',
+    'auth/email-already-in-use':'Email already registered — try signing in',
+    'auth/weak-password':'Password is too weak',
+    'auth/too-many-requests':'Too many attempts — try again later'
+  };
+  return m[code] || 'Authentication error. Please try again.';
+}
+
+// ─── TEAM SETUP (Coach first time) ────────────────────
+window.createTeam = async function() {
+  const teamName = document.getElementById('st-team').value.trim();
+  const season = document.getElementById('st-season').value.trim();
+  const coachName = document.getElementById('st-coach').value.trim();
+  const pin = document.getElementById('st-pin').value.trim();
+  const code = document.getElementById('st-code').value.trim().toUpperCase();
+
+  if (!teamName||!season||!coachName||!pin||!code) { toast('Please fill in all fields'); return; }
+  if (pin.length < 4) { toast('PIN must be at least 4 characters'); return; }
+  if (code.length < 4) { toast('Team code must be at least 4 characters'); return; }
+
+  // Check code not taken
+  const teamsRef = collection(DB, 'teams');
+  const q = query(teamsRef, where('code', '==', code));
+  const existing = await getDocs(q);
+  if (!existing.empty) { toast('Team code already taken — try another'); return; }
+
+  const newTeamRef = doc(collection(DB, 'teams'));
+  await setDoc(newTeamRef, {
+    name: teamName, season, coachName, pin, code,
+    createdAt: serverTimestamp(),
+    sport: 'Rugby League'
+  });
+
+  teamId = newTeamRef.id;
+  userRole = 'coach';
+  sessionStorage.setItem('pc_coach_team', teamId);
+  toast('🏉 Team created!');
+  await loadApp();
+};
+
+// ─── LOAD TEAM ─────────────────────────────────────────
+async function loadTeam() {
+  if (!teamId) { showScreen('auth-screen'); return; }
+  const tSnap = await getDoc(doc(DB, 'teams', teamId));
+  if (!tSnap.exists()) {
+    if (userRole === 'coach') { showScreen('setup-team'); return; }
+    toast('Team not found'); showScreen('auth-screen'); return;
+  }
+  teamData = tSnap.data();
+  await loadApp();
+}
+
+// ─── COACH: No Firebase user yet, go to team setup ────
+// (Handle via direct PIN entry above)
+
+// ─── MAIN APP ──────────────────────────────────────────
+async function loadApp() {
+  if (!teamData && teamId) {
+    const tSnap = await getDoc(doc(DB, 'teams', teamId));
+    if (!tSnap.exists()) { if(userRole==='coach'){showScreen('setup-team');return;} return; }
+    teamData = tSnap.data();
+  }
+
+  document.getElementById('header-team-name').textContent = teamData?.name || 'Pocket Coach';
+  document.getElementById('header-season-name').textContent = (teamData?.season||'') + (teamData?.sport ? ' · '+teamData.sport:'');
+  document.getElementById('header-role').textContent = userRole==='coach' ? '🏆 COACH' : '👨‍👩‍👧 PARENT';
+  document.getElementById('header-role').className = 'header-role ' + userRole;
+
+  buildNav();
+  showScreen('app');
+  renderGameDay();
+  subscribeAll();
+}
+
+// ─── NAV ───────────────────────────────────────────────
+function buildNav() {
+  const nav = document.getElementById('main-nav');
+  const tabs = userRole === 'coach'
+    ? [['gameday','🏉','GAME DAY'],['stats','📈','STATS'],['squad','👕','SQUAD'],['history','📊','HISTORY'],['rsvp','✅','RSVP'],['board','💬','BOARD'],['canteen','🍊','CANTEEN']]
+    : [['gameday','📺','LIVE'],['history','📊','SEASON'],['rsvp','✅','RSVP'],['board','💬','BOARD'],['canteen','🍊','CANTEEN']];
+  nav.innerHTML = tabs.map(([id,icon,label]) =>
+    `<button class="nav-btn${id==='gameday'?' active':''}" id="nav-${id}" onclick="navTo('${id}')">
+      <span class="nav-icon">${icon}</span><span>${label}</span>
+    </button>`
+  ).join('');
+}
+
+window.navTo = function(page) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const navBtn = document.getElementById('nav-'+page);
+  if (navBtn) navBtn.classList.add('active');
+  const pageEl = document.getElementById('page-'+page);
+  if (pageEl) pageEl.classList.add('active');
+  if (page==='gameday') renderGameDay();
+  if (page==='stats') renderStats();
+  if (page==='squad') renderSquad();
+  if (page==='history') renderHistory();
+  if (page==='rsvp') renderRSVP();
+  if (page==='board') renderBoard();
+  if (page==='canteen') renderCanteen();
+};
+
+// ─── REAL-TIME SUBSCRIPTIONS ───────────────────────────
+function subscribeAll() {
+  UNSUBSCRIBERS.forEach(u=>u());
+  UNSUBSCRIBERS = [];
+
+  const squadQ = query(collection(DB,'teams',teamId,'squad'), orderBy('addedAt','asc'));
+  UNSUBSCRIBERS.push(onSnapshot(squadQ, snap=>{
+    window.SQUAD = snap.docs.map(d=>({id:d.id,...d.data()}));
+    window.SQUAD.forEach((p,i)=>{ if(!playerColors[p.id]) playerColors[p.id]=PLAYER_COLORS[i%PLAYER_COLORS.length]; });
+    if(document.getElementById('page-squad')?.classList.contains('active')) renderSquad();
+    if(document.getElementById('page-gameday')?.classList.contains('active')&&gameState) renderGameDay();
+  }));
+
+  const gsRef = doc(DB,'teams',teamId,'meta','activeGame');
+  UNSUBSCRIBERS.push(onSnapshot(gsRef, snap=>{
+    gameState = snap.exists() ? snap.data() : null;
+    if(document.getElementById('page-gameday')?.classList.contains('active')) renderGameDay();
+    if(document.getElementById('page-stats')?.classList.contains('active')) renderStats();
+  }));
+
+  const boardQ = query(collection(DB,'teams',teamId,'board'), orderBy('pinned','desc'), orderBy('createdAt','desc'));
+  UNSUBSCRIBERS.push(onSnapshot(boardQ, snap=>{
+    window.BOARD_POSTS = snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(document.getElementById('page-board')?.classList.contains('active')) renderBoard();
+    updateBoardBadge();
+  }));
+
+  const rsvpQ = query(collection(DB,'teams',teamId,'events'), orderBy('date','asc'));
+  UNSUBSCRIBERS.push(onSnapshot(rsvpQ, snap=>{
+    window.EVENTS = snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(document.getElementById('page-rsvp')?.classList.contains('active')) renderRSVP();
+  }));
+
+  const canteenQ = query(collection(DB,'teams',teamId,'canteen'), orderBy('date','asc'));
+  UNSUBSCRIBERS.push(onSnapshot(canteenQ, snap=>{
+    window.CANTEEN = snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(document.getElementById('page-canteen')?.classList.contains('active')) renderCanteen();
+  }));
+
+  const historyQ = query(collection(DB,'teams',teamId,'games'), orderBy('date','desc'));
+  UNSUBSCRIBERS.push(onSnapshot(historyQ, snap=>{
+    window.GAMES_HISTORY = snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(document.getElementById('page-history')?.classList.contains('active')) renderHistory();
+    if(document.getElementById('page-stats')?.classList.contains('active')) renderStats();
+  }));
+}
+
+// ─── HELPER: Player colour ─────────────────────────────
+function pColor(id) { return playerColors[id] || '#0057B8'; }
+function initials(name) { return (name||'?').split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2); }
+
+// ─── GAME DAY ──────────────────────────────────────────
+function renderGameDay() {
+  const page = document.getElementById('page-gameday');
+  if (!page) return;
+  if (userRole === 'parent') { renderLive(page); return; }
+  if (!gameState || !gameState.active) { renderGameSetup(page); return; }
+  renderActiveGame(page);
+}
+
+function renderGameSetup(page) {
+  page.innerHTML = `
+    <div class="section-title">🏉 Game Setup</div>
+    <div class="card">
+      <div class="game-setup-form">
+        <div class="input-row">
+          <div class="input-group"><label>Opponent</label><input type="text" id="gs-opp" placeholder="e.g. Camden Rams"/></div>
+          <div class="input-group"><label>Venue</label><input type="text" id="gs-venue" placeholder="Home / Away"/></div>
+        </div>
+        <div class="input-row">
+          <div class="input-group"><label>Half Length (min)</label><input type="number" id="gs-halflen" value="25" min="5" max="45"/></div>
+          <div class="input-group"><label>Halves</label><select id="gs-halves"><option value="2">2 Halves</option><option value="3">3 Thirds</option><option value="4">4 Quarters</option></select></div>
+        </div>
+        <div class="input-group"><label>Date</label><input type="date" id="gs-date" value="${new Date().toISOString().split('T')[0]}"/></div>
+        <button class="btn-action gold" onclick="startGame()">🏉 Kick Off</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Squad Quick Check</div>
+      <div id="gs-squad-list">${(window.SQUAD||[]).map(p=>`
+        <div class="player-row">
+          <div class="player-avatar" style="background:${pColor(p.id)}">${initials(p.name)}</div>
+          <div class="player-info"><div class="player-name">${p.name}</div></div>
+          <span class="pill ${p.available===false?'red':'green'}">${p.available===false?'OUT':'AVAIL'}</span>
+        </div>`).join('') || '<div class="empty-state"><p>No players yet. Add players in the Squad tab.</p></div>'}</div>
+    </div>`;
+}
+
+window.startGame = async function() {
+  const opp = document.getElementById('gs-opp').value.trim() || 'Opposition';
+  const venue = document.getElementById('gs-venue').value.trim() || '';
+  const halfLen = parseInt(document.getElementById('gs-halflen').value) || 25;
+  const halves = parseInt(document.getElementById('gs-halves').value) || 2;
+  const date = document.getElementById('gs-date').value;
+
+  const players = (window.SQUAD||[]).map(p => ({
+    id: p.id, name: p.name, onField: false, playTime: 0
+  }));
+
+  const gs = {
+    active: true, opponent: opp, venue, halfLen: halfLen*60,
+    totalHalves: halves, currentHalf: 1,
+    elapsed: 0, running: false, clockStart: null,
+    scoreUs: 0, scoreThem: 0,
+    players, feed: [], date,
+    startedAt: serverTimestamp()
+  };
+
+  await setDoc(doc(DB,'teams',teamId,'meta','activeGame'), gs);
+  toast('🏉 Game started! Kick off!');
+};
+
+function renderActiveGame(page) {
+  const gs = gameState;
+  const periodName = gs.totalHalves===2?'Half':gs.totalHalves===3?'Third':'Quarter';
+  const elapsed = gs.elapsed || 0;
+  const halfLen = gs.halfLen || 1500;
+  const remaining = Math.max(0, halfLen - (elapsed % halfLen));
+  const m = Math.floor(remaining/60), s = remaining%60;
+  const clockStr = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const onField = (gs.players||[]).filter(p=>p.onField);
+  const onBench = (gs.players||[]).filter(p=>!p.onField);
+
+  page.innerHTML = `
+    <div class="scoreboard">
+      <div class="score-teams">
+        <div class="score-team">
+          <div class="score-team-name">JETS</div>
+          <div class="score-num us">${gs.scoreUs}</div>
+        </div>
+        <div class="score-divider">VS</div>
+        <div class="score-team">
+          <div class="score-team-name">${(gs.opponent||'OPP').toUpperCase()}</div>
+          <div class="score-num them">${gs.scoreThem}</div>
+        </div>
+      </div>
+      <div class="score-meta">
+        <span class="score-period">${gs.running?`<span class="liveIndicator"></span>`:''} ${periodName} ${gs.currentHalf} of ${gs.totalHalves}</span>
+      </div>
+      <div class="score-btns">
+        <button class="score-btn us" onclick="score('us',4)">🏉 TRY +4</button>
+        <button class="score-btn us" onclick="score('us',2)">+2 CONV</button>
+        <button class="score-btn us" onclick="score('us',1)">+1 DG</button>
+        <button class="score-btn them" onclick="score('them',4)">OPP +4</button>
+      </div>
+    </div>
+
+    <div class="clock-row">
+      <div class="clock-display">
+        <div class="clock-time ${gs.running?'running':'paused'}">${clockStr}</div>
+        <div class="clock-label">${gs.running?'Running':'Paused'}</div>
+      </div>
+      <div class="clock-btns">
+        ${gs.running
+          ? `<button class="clock-btn pause" onclick="clockAction('pause')">⏸ Pause</button>`
+          : `<button class="clock-btn start" onclick="clockAction('start')">▶ Start</button>`}
+        <button class="clock-btn end" onclick="endHalf()">End ${periodName}</button>
+      </div>
+    </div>
+
+    <div class="field-area">
+      <div class="field-label">⚽ On Field (${onField.length})</div>
+      <div class="field-players">
+        ${onField.map((p,i)=>`
+          <div class="field-player" onclick="subPlayer('${p.id}','off')">
+            <span class="fp-num">${i+1}</span>
+            <span class="fp-name">${p.name.split(' ')[0]}</span>
+            <span class="fp-time">${Math.floor((p.playTime||0)/60)}m</span>
+          </div>`).join('') || '<div style="color:var(--jet-sub);font-size:13px;padding:8px">Tap bench players to field them</div>'}
+      </div>
+    </div>
+
+    <div class="bench-area">
+      <div class="card-title">🪑 Bench (${onBench.length})</div>
+      <div class="bench-players">
+        ${onBench.map(p=>`
+          <div class="bench-player" onclick="subPlayer('${p.id}','on')">
+            <span class="fp-name">${p.name.split(' ')[0]}</span>
+          </div>`).join('') || '<div style="color:var(--jet-sub);font-size:13px">All players on field</div>'}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px">
+      <div class="card-title">📋 Recent Events</div>
+      ${(gs.feed||[]).slice(-5).reverse().map(f=>`
+        <div class="feed-item">
+          <div class="feed-icon" style="background:rgba(29,111,235,0.1)">${f.icon||'📝'}</div>
+          <div class="feed-content"><div class="feed-text">${f.text}</div><div class="feed-time">${f.time}</div></div>
+        </div>`).join('') || '<div style="color:var(--jet-sub);font-size:13px;padding:6px 0">No events yet</div>'}
+    </div>
+
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn-action danger" onclick="endGame()">🏁 Full Time</button>
+    </div>`;
+
+  // Start local clock if running
+  if (gs.running && !clockInterval) {
+    clockInterval = setInterval(tickClock, 1000);
+  } else if (!gs.running && clockInterval) {
+    clearInterval(clockInterval); clockInterval = null;
+  }
+}
+
+async function tickClock() {
+  if (!gameState || !gameState.running || !gameState.active) {
+    clearInterval(clockInterval); clockInterval = null; return;
+  }
+  const now = Date.now();
+  const elapsed = gameState.elapsed + Math.floor((now - gameState.clockStart)/1000);
+  const halfLen = gameState.halfLen;
+  const remaining = Math.max(0, halfLen - (elapsed % halfLen));
+  const m = Math.floor(remaining/60), s = remaining%60;
+  const clockEl = document.querySelector('.clock-time');
+  if (clockEl) clockEl.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  // Update play times for on-field players (local only, save on sub/end)
+}
+
+window.clockAction = async function(action) {
+  if (!gameState) return;
+  const now = Date.now();
+  let update = {};
+  if (action === 'start') {
+    update = { running: true, clockStart: now };
+    if (clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(tickClock, 1000);
+  } else {
+    const elapsed = gameState.elapsed + Math.floor((now - (gameState.clockStart||now))/1000);
+    update = { running: false, elapsed, clockStart: null };
+    clearInterval(clockInterval); clockInterval = null;
+  }
+  await updateDoc(doc(DB,'teams',teamId,'meta','activeGame'), update);
+};
+
+window.score = async function(team, pts) {
+  if (!gameState) return;
+  const update = team==='us'
+    ? { scoreUs: (gameState.scoreUs||0)+pts }
+    : { scoreThem: (gameState.scoreThem||0)+pts };
+  const icon = team==='us' ? '🏉' : '🔴';
+  const text = team==='us' ? `JETS +${pts} (${(gameState.scoreUs||0)+pts})` : `${gameState.opponent} +${pts} (${(gameState.scoreThem||0)+pts})`;
+  const now = new Date(); const time = `${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const feed = [...(gameState.feed||[]), {icon, text, time}];
+  await updateDoc(doc(DB,'teams',teamId,'meta','activeGame'), {...update, feed});
+};
+
+window.subPlayer = async function(playerId, direction) {
+  if (!gameState) return;
+  const players = [...(gameState.players||[])];
+  const now = Date.now();
+  const elapsed = gameState.running
+    ? gameState.elapsed + Math.floor((now - (gameState.clockStart||now))/1000)
+    : gameState.elapsed;
+  const pi = players.findIndex(p=>p.id===playerId);
+  if (pi === -1) return;
+  players[pi] = {...players[pi], onField: direction==='on'};
+  const feed = [...(gameState.feed||[]), {
+    icon: direction==='on'?'✅':'🔄',
+    text: `${players[pi].name} ${direction==='on'?'on field':'to bench'}`,
+    time: new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'})
+  }];
+  await updateDoc(doc(DB,'teams',teamId,'meta','activeGame'), {players, feed});
+};
+
+window.endHalf = async function() {
+  if (!gameState) return;
+  if (gameState.currentHalf >= gameState.totalHalves) { endGame(); return; }
+  const now = Date.now();
+  const elapsed = gameState.running ? gameState.elapsed + Math.floor((now-(gameState.clockStart||now))/1000) : gameState.elapsed;
+  await updateDoc(doc(DB,'teams',teamId,'meta','activeGame'), {
+    currentHalf: gameState.currentHalf+1, elapsed, running: false, clockStart: null
+  });
+  clearInterval(clockInterval); clockInterval = null;
+  toast('Half time! Take a break 🍊');
+};
+
+window.endGame = async function() {
+  if (!gameState) return;
+  const gs = gameState;
+  const result = gs.scoreUs > gs.scoreThem ? 'win' : gs.scoreUs < gs.scoreThem ? 'loss' : 'draw';
+  await addDoc(collection(DB,'teams',teamId,'games'), {
+    date: gs.date || new Date().toISOString().split('T')[0],
+    opponent: gs.opponent, venue: gs.venue||'',
+    scoreUs: gs.scoreUs, scoreThem: gs.scoreThem,
+    result, players: gs.players||[], feed: gs.feed||[],
+    savedAt: serverTimestamp()
+  });
+  // Increment gamesPlayed per player
+  for (const p of (gs.players||[])) {
+    try {
+      const pRef = doc(DB,'teams',teamId,'squad',p.id);
+      const pSnap = await getDoc(pRef);
+      if (pSnap.exists()) await updateDoc(pRef, { gamesPlayed:(pSnap.data().gamesPlayed||0)+1, isNew:false });
+    } catch(e) {}
+  }
+  await setDoc(doc(DB,'teams',teamId,'meta','activeGame'), { active: false });
+  clearInterval(clockInterval); clockInterval = null;
+  toast(`🏁 Full time! ${result.toUpperCase()} ${gs.scoreUs}-${gs.scoreThem}`);
+};
+
+// ─── LIVE (Parent) ─────────────────────────────────────
+function renderLive(page) {
+  const gs = gameState;
+  const parentData = window._parentData;
+  if (!gs || !gs.active) {
+    page.innerHTML = `<div class="empty-state" style="padding-top:60px">
+      <div class="empty-icon">⏳</div>
+      <p>No game in progress right now.<br>Check back on game day!</p>
+    </div>`;
+    return;
+  }
+  const halfLen = gs.halfLen||1500;
+  const elapsed = gs.elapsed||0;
+  const remaining = Math.max(0, halfLen - (elapsed % halfLen));
+  const m=Math.floor(remaining/60), s=remaining%60;
+  const periodName = gs.totalHalves===2?'Half':gs.totalHalves===3?'Third':'Quarter';
+
+  page.innerHTML = `
+    <div class="scoreboard">
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">JETS</div><div class="score-num us">${gs.scoreUs}</div></div>
+        <div class="score-divider">VS</div>
+        <div class="score-team"><div class="score-team-name">${(gs.opponent||'OPP').toUpperCase()}</div><div class="score-num them">${gs.scoreThem}</div></div>
+      </div>
+      <div class="score-meta">
+        ${gs.running?'<span class="liveIndicator"></span>':''}
+        <span class="score-period">${periodName} ${gs.currentHalf} of ${gs.totalHalves} · ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Match Feed</div>
+      ${(gs.feed||[]).slice(-10).reverse().map(f=>`
+        <div class="feed-item">
+          <div class="feed-icon" style="background:rgba(29,111,235,0.1)">${f.icon||'📝'}</div>
+          <div class="feed-content"><div class="feed-text">${f.text}</div><div class="feed-time">${f.time}</div></div>
+        </div>`).join('') || '<div style="color:var(--jet-sub);font-size:13px;padding:6px 0">No events yet</div>'}
+    </div>`;
+}
+
+// ─── SQUAD ─────────────────────────────────────────────
+function renderSquad() {
+  if (userRole !== 'coach') return;
+  const page = document.getElementById('page-squad');
+  const squad = window.SQUAD||[];
+  page.innerHTML = `
+    <div class="section-title">Squad <span style="font-size:14px;color:var(--jet-muted);font-weight:400">${squad.length} players</span>
+      <button class="btn-action btn-sm" onclick="showAddPlayer()" style="font-size:13px;padding:8px 14px;width:auto">+ Add</button>
+    </div>
+    <div id="add-player-form" style="display:none" class="card">
+      <div class="game-setup-form">
+        <div class="input-group"><label>Player Name</label><input type="text" id="ap-name" placeholder="Full name"/></div>
+        <button class="btn-action btn-sm" onclick="addPlayer()">Add Player</button>
+      </div>
+    </div>
+    <div class="card">
+      ${squad.length===0
+        ? '<div class="empty-state"><p>No players yet.<br>Add them above or wait for parents to register.</p></div>'
+        : squad.map(p=>`
+          <div class="player-row">
+            <div class="player-avatar" style="background:${pColor(p.id)}">${initials(p.name)}</div>
+            <div class="player-info">
+              <div class="player-name">${p.name}${p.isNew?` <span class="pill blue" style="font-size:10px">NEW</span>`:''}</div>
+              <div class="player-meta">${p.parentName?'Parent: '+p.parentName:''} ${p.gamesPlayed?'· '+p.gamesPlayed+' games':''}</div>
+            </div>
+            <button onclick="removePlayer('${p.id}','${p.name}')" style="background:none;border:none;color:var(--jet-sub);font-size:18px;cursor:pointer;padding:4px">×</button>
+          </div>`).join('')}
+    </div>`;
+}
+
+window.showAddPlayer = function() {
+  const f = document.getElementById('add-player-form');
+  f.style.display = f.style.display==='none'?'block':'none';
+};
+
+window.addPlayer = async function() {
+  const name = document.getElementById('ap-name').value.trim();
+  if (!name) return;
+  await addDoc(collection(DB,'teams',teamId,'squad'), { name, gamesPlayed:0, addedAt:serverTimestamp() });
+  document.getElementById('ap-name').value = '';
+  document.getElementById('add-player-form').style.display = 'none';
+  toast('Player added!');
+};
+
+window.removePlayer = async function(id, name) {
+  if (!confirm(`Remove ${name} from squad?`)) return;
+  await deleteDoc(doc(DB,'teams',teamId,'squad',id));
+  toast(`${name} removed`);
+};
+
+// ─── HISTORY ───────────────────────────────────────────
+function renderHistory() {
+  const page = document.getElementById('page-history');
+  const games = window.GAMES_HISTORY||[];
+  const wins = games.filter(g=>g.result==='win').length;
+  const losses = games.filter(g=>g.result==='loss').length;
+  const draws = games.filter(g=>g.result==='draw').length;
+  const ptsFor = games.reduce((a,g)=>a+(g.scoreUs||0),0);
+  const ptsAgainst = games.reduce((a,g)=>a+(g.scoreThem||0),0);
+
+  page.innerHTML = `
+    <div class="section-title">📊 Season ${teamData?.season||''}</div>
+    <div class="season-stats">
+      <div class="stat-tile"><div class="stat-tile-num">${games.length}</div><div class="stat-tile-label">Games</div></div>
+      <div class="stat-tile"><div class="stat-tile-num green">${wins}</div><div class="stat-tile-label">Wins</div></div>
+      <div class="stat-tile"><div class="stat-tile-num red">${losses}</div><div class="stat-tile-label">Losses</div></div>
+      <div class="stat-tile"><div class="stat-tile-num gold">${draws}</div><div class="stat-tile-label">Draws</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Points</div>
+      <div style="display:flex;gap:20px">
+        <div><div style="font-family:var(--font-head);font-size:28px;font-weight:900;color:var(--jet-gold)">${ptsFor}</div><div style="font-size:12px;color:var(--jet-muted)">For</div></div>
+        <div><div style="font-family:var(--font-head);font-size:28px;font-weight:900">${ptsAgainst}</div><div style="font-size:12px;color:var(--jet-muted)">Against</div></div>
+        <div><div style="font-family:var(--font-head);font-size:28px;font-weight:900;color:${ptsFor-ptsAgainst>=0?'var(--jet-green)':'var(--jet-red)'}">${ptsFor-ptsAgainst>=0?'+':''}${ptsFor-ptsAgainst}</div><div style="font-size:12px;color:var(--jet-muted)">Diff</div></div>
+      </div>
+    </div>
+    ${games.length===0
+      ? '<div class="empty-state"><div class="empty-icon">📅</div><p>No games played yet.<br>Results will appear here after each game.</p></div>'
+      : games.map(g=>`
+        <div class="game-history-card" onclick="showGameDetail('${g.id}')">
+          <div class="ghc-header">
+            <div>
+              <div class="ghc-vs">vs ${g.opponent}</div>
+              <div class="ghc-meta">${g.date||''} ${g.venue?'· '+g.venue:''}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="ghc-score">${g.scoreUs} – ${g.scoreThem}</div>
+              <span class="ghc-result ${g.result}">${g.result?.toUpperCase()}</span>
+            </div>
+          </div>
+        </div>`).join('')}`;
+}
+
+window.showGameDetail = function(id) {
+  const game = (window.GAMES_HISTORY||[]).find(g=>g.id===id);
+  if (!game) return;
+  const el = document.getElementById('game-detail-content');
+  el.innerHTML = `
+    <div class="modal-title">${game.opponent} · ${game.date}</div>
+    <div class="scoreboard" style="margin-bottom:16px">
+      <div class="score-teams">
+        <div class="score-team"><div class="score-team-name">JETS</div><div class="score-num us">${game.scoreUs}</div></div>
+        <div class="score-divider">VS</div>
+        <div class="score-team"><div class="score-team-name">${(game.opponent||'OPP').toUpperCase()}</div><div class="score-num them">${game.scoreThem}</div></div>
+      </div>
+      <div class="score-meta"><span class="ghc-result ${game.result}" style="font-family:var(--font-head);font-size:14px;font-weight:700;padding:4px 14px;border-radius:20px">${game.result?.toUpperCase()}</span></div>
+    </div>
+    <div class="card-title">Match Events</div>
+    ${(game.feed||[]).map(f=>`<div class="feed-item"><div class="feed-icon">${f.icon}</div><div class="feed-content"><div class="feed-text">${f.text}</div><div class="feed-time">${f.time}</div></div></div>`).join('') || '<div style="color:var(--jet-sub);font-size:13px">No events recorded</div>'}
+    <div style="height:16px"></div>
+    <button class="btn-action outline btn-sm" onclick="closeModal('game-detail-modal')">Close</button>`;
+  document.getElementById('game-detail-modal').classList.add('open');
+};
+
+// ─── RSVP ──────────────────────────────────────────────
+function renderRSVP() {
+  const page = document.getElementById('page-rsvp');
+  const events = window.EVENTS||[];
+  const squad = window.SQUAD||[];
+  const now = new Date().toISOString().split('T')[0];
+  const upcoming = events.filter(e=>e.date>=now);
+  const past = events.filter(e=>e.date<now);
+
+  let addForm = '';
+  if (userRole==='coach') {
+    addForm = `
+      <div class="card" id="add-event-form" style="display:none">
+        <div class="game-setup-form">
+          <div class="input-group"><label>Event Type</label><select id="ev-type"><option value="game">🏉 Game</option><option value="training">🏃 Training</option><option value="other">📌 Other</option></select></div>
+          <div class="input-group"><label>Title / vs</label><input type="text" id="ev-title" placeholder="e.g. vs Camden Rams"/></div>
+          <div class="input-row">
+            <div class="input-group"><label>Date</label><input type="date" id="ev-date" value="${now}"/></div>
+            <div class="input-group"><label>Time</label><input type="time" id="ev-time" value="09:00"/></div>
+          </div>
+          <div class="input-group"><label>Location</label><input type="text" id="ev-location" placeholder="Ground / address"/></div>
+          <button class="btn-action btn-sm" onclick="addEvent()">Create Event</button>
+        </div>
+      </div>`;
+  }
+
+  let parentChildId = null;
+  if (userRole === 'parent' && window._parentData) {
+    const myChild = squad.find(p=>p.parentId===currentUser?.uid);
+    if (myChild) parentChildId = myChild.id;
+  }
+
+  const renderEvent = (ev) => {
+    const responses = ev.responses||{};
+    const myResponse = parentChildId ? responses[parentChildId] : null;
+    const yesCount = Object.values(responses).filter(r=>r==='yes').length;
+    const noCount = Object.values(responses).filter(r=>r==='no').length;
+    const maybeCount = Object.values(responses).filter(r=>r==='maybe').length;
+    const pendingCount = squad.length - yesCount - noCount - maybeCount;
+
+    return `<div class="event-card">
+      <div class="event-header">
+        <div class="event-type-badge ${ev.type||'game'}">${ev.type==='training'?'🏃':ev.type==='other'?'📌':'🏉'}</div>
+        <div>
+          <div class="event-title">${ev.title||ev.type}</div>
+          <div class="event-meta">📅 ${ev.date} ${ev.time?'· '+ev.time:''}<br>📍 ${ev.location||'TBC'}</div>
+        </div>
+        ${userRole==='coach'?`<button onclick="deleteEvent('${ev.id}')" style="margin-left:auto;background:none;border:none;color:var(--jet-sub);cursor:pointer;font-size:18px">×</button>`:''}
+      </div>
+      ${userRole==='parent' && parentChildId ? `
+        <div class="rsvp-btns">
+          <button class="rsvp-btn ${myResponse==='yes'?'selected-yes':''}" onclick="rsvp('${ev.id}','${parentChildId}','yes')">✅ Going</button>
+          <button class="rsvp-btn ${myResponse==='maybe'?'selected-maybe':''}" onclick="rsvp('${ev.id}','${parentChildId}','maybe')">🤔 Maybe</button>
+          <button class="rsvp-btn ${myResponse==='no'?'selected-no':''}" onclick="rsvp('${ev.id}','${parentChildId}','no')">❌ Can't</button>
+        </div>` : ''}
+      <div class="rsvp-summary">
+        <span class="rsvp-tally yes">✅ ${yesCount}</span>
+        <span class="rsvp-tally maybe">🤔 ${maybeCount}</span>
+        <span class="rsvp-tally no">❌ ${noCount}</span>
+        <span class="rsvp-tally pending">⏳ ${pendingCount} pending</span>
+      </div>
+      ${userRole==='coach'?`<div style="margin-top:10px">${squad.map(p=>{
+        const r=responses[p.id];
+        return `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px">
+          <div class="player-avatar" style="background:${pColor(p.id)};width:24px;height:24px;font-size:10px">${initials(p.name)}</div>
+          <span>${p.name}</span>
+          <span style="margin-left:auto">${r==='yes'?'✅ Going':r==='no'?'❌ Can\'t':r==='maybe'?'🤔 Maybe':'⏳ Pending'}</span>
+        </div>`;
+      }).join('')}</div>` : ''}
+    </div>`;
+  };
+
+  page.innerHTML = `
+    <div class="section-title">✅ RSVP
+      ${userRole==='coach'?`<button class="btn-action btn-sm" onclick="toggleEl('add-event-form')" style="font-size:13px;padding:8px 14px;width:auto">+ Event</button>`:''}
+    </div>
+    ${addForm}
+    ${upcoming.length===0
+      ? '<div class="empty-state"><div class="empty-icon">📅</div><p>No upcoming events.<br>Coach will add events here.</p></div>'
+      : upcoming.map(renderEvent).join('')}
+    ${past.length>0?`
+      <div class="divider"></div>
+      <div class="card-title" style="margin-bottom:12px">Past Events</div>
+      ${past.map(renderEvent).join('')}
+    `:''}`;
+
+  // Load parent data for RSVP
+  if (userRole==='parent' && currentUser) {
+    getDoc(doc(DB,'users',currentUser.uid)).then(s=>{
+      if (s.exists()) { window._parentData = s.data(); renderRSVP(); }
+    });
+  }
+}
+
+window.addEvent = async function() {
+  const type = document.getElementById('ev-type').value;
+  const title = document.getElementById('ev-title').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const time = document.getElementById('ev-time').value;
+  const location = document.getElementById('ev-location').value.trim();
+  if (!date) { toast('Please pick a date'); return; }
+  await addDoc(collection(DB,'teams',teamId,'events'), { type, title:title||type, date, time, location, responses:{}, createdAt:serverTimestamp() });
+  document.getElementById('add-event-form').style.display = 'none';
+  toast('Event added!');
+};
+
+window.deleteEvent = async function(id) {
+  if (!confirm('Delete this event?')) return;
+  await deleteDoc(doc(DB,'teams',teamId,'events',id));
+};
+
+window.rsvp = async function(eventId, playerId, response) {
+  const evRef = doc(DB,'teams',teamId,'events',eventId);
+  await updateDoc(evRef, { [`responses.${playerId}`]: response });
+  toast(response==='yes'?'✅ Marked as going':response==='no'?'❌ Marked as unable to attend':'🤔 Marked as maybe');
+};
+
+// ─── BOARD ─────────────────────────────────────────────
+function renderBoard() {
+  const page = document.getElementById('page-board');
+  const posts = window.BOARD_POSTS||[];
+  const myName = userRole==='coach' ? (teamData?.coachName||'Coach') : (currentUser?.displayName||'Parent');
+
+  page.innerHTML = `
+    <div class="section-title">💬 Notice Board</div>
+    <div class="compose-area">
+      <textarea id="board-compose" placeholder="Post an update, notice or message..."></textarea>
+      <div class="compose-footer">
+        ${userRole==='coach'?`<button onclick="postMessage(true)" style="background:none;border:none;color:var(--jet-gold);font-size:20px;cursor:pointer;margin-right:8px" title="Pin">📌</button>`:''}
+        <button class="btn-action btn-sm" onclick="postMessage(false)" style="width:auto;padding:8px 18px">Post</button>
+      </div>
+    </div>
+    ${posts.length===0
+      ? '<div class="empty-state"><div class="empty-icon">💬</div><p>No posts yet.<br>Be the first to post!</p></div>'
+      : posts.map(p=>`
+        <div class="post-card">
+          <div class="post-header">
+            <div class="post-avatar" style="background:${p.role==='coach'?'var(--jet-blue)':'var(--jet-red)'}">${initials(p.author)}</div>
+            <div>
+              <div>
+                <span class="post-author-name">${p.author}</span>
+                <span class="post-role ${p.role}">${p.role?.toUpperCase()}</span>
+              </div>
+              <div class="post-time">${p.createdAt?.toDate?timeAgo(p.createdAt.toDate()):''}</div>
+            </div>
+            ${p.pinned?'<span class="post-pinned" style="margin-left:auto">📌</span>':''}
+            ${userRole==='coach'?`<button onclick="deletePost('${p.id}')" style="background:none;border:none;color:var(--jet-sub);cursor:pointer;font-size:18px;margin-left:auto">×</button>`:''}
+          </div>
+          <div class="post-body">${p.text}</div>
+          <div class="post-actions">
+            <button class="post-action-btn" onclick="toggleComments('${p.id}')">💬 Comment</button>
+            ${userRole==='coach'?`<button class="post-action-btn" onclick="togglePin('${p.id}',${p.pinned||false})">${p.pinned?'📌 Unpin':'📌 Pin'}</button>`:''}
+          </div>
+          <div id="comments-${p.id}">
+            ${(p.comments||[]).map(c=>`
+              <div class="comment">
+                <div class="comment-avatar" style="background:${c.role==='coach'?'var(--jet-blue)':'var(--jet-red)'}">${initials(c.author)}</div>
+                <div class="comment-body">
+                  <div class="comment-author">${c.author} <span class="post-role ${c.role}" style="font-size:9px">${c.role?.toUpperCase()}</span></div>
+                  <div class="comment-text">${c.text}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+          <div id="comment-form-${p.id}" style="display:none;margin-top:10px">
+            <div style="display:flex;gap:8px">
+              <input type="text" id="ci-${p.id}" placeholder="Add a comment..." style="flex:1;background:#F8FAFC;border:1px solid var(--jet-border);border-radius:8px;padding:8px 12px;color:var(--jet-text);font-family:var(--font-body);font-size:14px;outline:none"/>
+              <button class="btn-action btn-sm" onclick="addComment('${p.id}')" style="width:auto;padding:8px 14px">Reply</button>
+            </div>
+          </div>
+        </div>`).join('')}`;
+}
+
+window.postMessage = async function(pin) {
+  const text = document.getElementById('board-compose').value.trim();
+  if (!text) return;
+  const myName = userRole==='coach' ? (teamData?.coachName||'Coach') : (currentUser?.displayName||'Parent');
+  await addDoc(collection(DB,'teams',teamId,'board'), {
+    text, author: myName, role: userRole,    pinned: pin, comments: [], createdAt: serverTimestamp()
+  });
+  document.getElementById('board-compose').value = '';
+  toast(pin ? '📌 Notice pinned!' : '💬 Posted!');
+};
+
+window.deletePost = async function(id) {
+  if (!confirm('Delete this post?')) return;
+  await deleteDoc(doc(DB,'teams',teamId,'board',id));
+};
+
+window.togglePin = async function(id, current) {
+  await updateDoc(doc(DB,'teams',teamId,'board',id), { pinned: !current });
+};
+
+window.toggleComments = function(id) {
+  const el = document.getElementById('comment-form-'+id);
+  if (el) el.style.display = el.style.display==='none'?'block':'none';
+};
+
+window.addComment = async function(postId) {
+  const input = document.getElementById('ci-'+postId);
+  const text = input?.value.trim();
+  if (!text) return;
+  const myName = userRole==='coach' ? (teamData?.coachName||'Coach') : (currentUser?.displayName||'Parent');
+  const post = (window.BOARD_POSTS||[]).find(p=>p.id===postId);
+  if (!post) return;
+  const comments = [...(post.comments||[]), { author: myName, role: userRole, text, time: new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit'}) }];
+  await updateDoc(doc(DB,'teams',teamId,'board',postId), { comments });
+  if (input) input.value = '';
+  toast('Comment added');
+};
+
+function updateBoardBadge() {
+  // future: unread badge
+}
+
+// ─── CANTEEN ───────────────────────────────────────────
+function renderCanteen() {
+  const page = document.getElementById('page-canteen');
+  const rows = window.CANTEEN||[];
+  const now = new Date().toISOString().split('T')[0];
+  const myName = userRole==='parent' ? (currentUser?.displayName||'Parent') : '';
+
+  let addForm = '';
+  if (userRole==='coach') {
+    addForm = `
+      <div class="card" id="add-canteen-form" style="display:none">
+        <div class="game-setup-form">
+          <div class="input-row">
+            <div class="input-group"><label>Date</label><input type="date" id="can-date" value="${now}"/></div>
+            <div class="input-group"><label>vs</label><input type="text" id="can-opp" placeholder="Opposition"/></div>
+          </div>
+          <button class="btn-action btn-sm" onclick="addCanteenDate()">Add Date</button>
+        </div>
+      </div>`;
+  }
+
+  page.innerHTML = `
+    <div class="section-title">🍊 Canteen Roster
+      ${userRole==='coach'?`<button class="btn-action btn-sm" onclick="toggleEl('add-canteen-form')" style="font-size:13px;padding:8px 14px;width:auto">+ Date</button>`:''}
+    </div>
+    ${addForm}
+    ${rows.length===0
+      ? '<div class="empty-state"><div class="empty-icon">🍊</div><p>No canteen dates yet.<br>Coach will add game dates here.</p></div>'
+      : `<div class="card">${rows.map(r=>{
+          const slot1 = r.slot1||'';
+          const slot2 = r.slot2||'';
+          const mySlot = slot1===myName ? 1 : slot2===myName ? 2 : 0;
+          return `<div class="canteen-row">
+            <div class="canteen-date">
+              <div class="canteen-date-main">${r.date}</div>
+              <div class="canteen-date-sub">vs ${r.opponent||'TBC'}</div>
+            </div>
+            <div class="canteen-slots">
+              <div class="canteen-slot ${slot1?'filled':mySlot===0&&!slot2?'empty':'empty'}"
+                onclick="${userRole==='parent'&&!slot1&&mySlot===0?`claimCanteen('${r.id}',1,'${myName}')`:userRole==='coach'?`editCanteenSlot('${r.id}',1,'${slot1||''}')`:''}"
+                title="${slot1||'Slot 1 open'}">
+                ${slot1||'+ Slot 1'}
+              </div>
+              <div class="canteen-slot ${slot2?'filled':'empty'}"
+                onclick="${userRole==='parent'&&!slot2&&mySlot===0?`claimCanteen('${r.id}',2,'${myName}')`:userRole==='coach'?`editCanteenSlot('${r.id}',2,'${slot2||''}')`:''}"
+                title="${slot2||'Slot 2 open'}">
+                ${slot2||'+ Slot 2'}
+              </div>
+              ${userRole==='coach'?`<button onclick="deleteCanteen('${r.id}')" style="background:none;border:none;color:var(--jet-sub);cursor:pointer;font-size:16px;padding:4px">×</button>`:''}
+            </div>
+          </div>`;
+        }).join('')}</div>`}`;
+}
+
+window.addCanteenDate = async function() {
+  const date = document.getElementById('can-date').value;
+  const opp = document.getElementById('can-opp').value.trim();
+  if (!date) { toast('Pick a date'); return; }
+  await addDoc(collection(DB,'teams',teamId,'canteen'), { date, opponent:opp||'TBC', slot1:'', slot2:'', createdAt:serverTimestamp() });
+  document.getElementById('add-canteen-form').style.display='none';
+  toast('Canteen date added!');
+};
+
+window.claimCanteen = async function(id, slot, name) {
+  if (!confirm(`Sign up for canteen duty on this date?`)) return;
+  await updateDoc(doc(DB,'teams',teamId,'canteen',id), { [`slot${slot}`]: name });
+  toast('✅ You\'re on canteen duty!');
+};
+
+window.editCanteenSlot = async function(id, slot, current) {
+  const name = prompt(`Slot ${slot} — enter parent name (blank to clear):`, current);
+  if (name === null) return;
+  await updateDoc(doc(DB,'teams',teamId,'canteen',id), { [`slot${slot}`]: name.trim() });
+};
+
+window.deleteCanteen = async function(id) {
+  if (!confirm('Remove this canteen date?')) return;
+  await deleteDoc(doc(DB,'teams',teamId,'canteen',id));
+};
+
+// ─── STATS (Coach only) ────────────────────────────────
+// Stats are stored per-game in the active game document under players[].stats
+// and persisted to game history on endGame
+
+function renderStats() {
+  if (userRole !== 'coach') return;
+  const page = document.getElementById('page-stats');
+  const squad = window.SQUAD||[];
+  const gs = gameState;
+
+  // Build stats from active game players or fallback to squad
+  const players = gs?.active ? (gs.players||[]) : squad.map(p=>({id:p.id,name:p.name,stats:{}}));
+
+  const STAT_DEFS = [
+    { key:'tackles',    label:'TKL',  icon:'💪', color:'#2ECC71', full:'Tackles'        },
+    { key:'missed',     label:'MIS',  icon:'❌', color:'#E63030', full:'Missed Tackles' },
+    { key:'runs',       label:'RUN',  icon:'🏃', color:'#FFB800', full:'Runs'           },
+    { key:'offloads',   label:'OFF',  icon:'🤝', color:'#9B59B6', full:'Offloads'       },
+    { key:'meters',     label:'MTR',  icon:'📏', color:'#3498DB', full:'Metres'         },
+  ];
+
+  // Team totals
+  const totals = {};
+  STAT_DEFS.forEach(s => {
+    totals[s.key] = players.reduce((a,p)=>a+((p.stats||{})[s.key]||0),0);
+  });
+
+  page.innerHTML = `
+    <div class="section-title">📈 Player Stats
+      ${gs?.active?'<span class="pill green" style="font-size:11px">LIVE GAME</span>':''}
+    </div>
+
+    <!-- Team summary bar -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">Team Totals</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;text-align:center">
+        ${STAT_DEFS.map(s=>`
+          <div>
+            <div style="font-size:18px">${s.icon}</div>
+            <div style="font-family:var(--font-head);font-size:24px;font-weight:900;color:${s.color}">${totals[s.key]}</div>
+            <div style="font-size:10px;color:var(--jet-muted);letter-spacing:1px">${s.label}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Per-player stat cards -->
+    ${players.length===0
+      ? '<div class="empty-state"><div class="empty-icon">📊</div><p>Add players to the squad first.</p></div>'
+      : players.map(p=>{
+          const st = p.stats||{};
+          return `
+          <div class="card" style="margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <div class="player-avatar" style="background:${pColor(p.id)};width:36px;height:36px;font-size:14px">${initials(p.name)}</div>
+              <div style="font-family:var(--font-head);font-size:18px;font-weight:800">${p.name}</div>
+              ${p.onField?'<span class="pill green" style="margin-left:auto;font-size:10px">ON FIELD</span>':''}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+              ${STAT_DEFS.map(s=>`
+                <div style="text-align:center">
+                  <div style="font-size:14px;margin-bottom:2px">${s.icon}</div>
+                  <div style="font-family:var(--font-head);font-size:22px;font-weight:900;color:${s.color};line-height:1">${st[s.key]||0}</div>
+                  <div style="font-size:9px;color:var(--jet-muted);letter-spacing:1px;margin-bottom:6px">${s.label}</div>
+                  <div style="display:flex;gap:3px;justify-content:center">
+                    <button onclick="adjustStat('${p.id}','${s.key}',-1)"
+                      style="width:26px;height:26px;border-radius:6px;border:1px solid var(--jet-border);background:#F8FAFC;color:var(--jet-muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">−</button>
+                    <button onclick="adjustStat('${p.id}','${s.key}',1)"
+                      style="width:26px;height:26px;border-radius:6px;border:none;background:${s.color};color:#000;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">+</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+
+    <!-- Season stats leaderboard (from history) -->
+    ${(window.GAMES_HISTORY||[]).length>0?renderSeasonStatsLeaderboard(STAT_DEFS):''}
+  `;
+}
+
+function renderSeasonStatsLeaderboard(STAT_DEFS) {
+  // Aggregate stats across all saved games
+  const totalsMap = {}; // { playerId: { name, tackles, runs, ... } }
+  (window.GAMES_HISTORY||[]).forEach(game=>{
+    (game.players||[]).forEach(p=>{
+      if (!totalsMap[p.id]) totalsMap[p.id] = { name:p.name, tackles:0, missed:0, runs:0, offloads:0, meters:0 };
+      const st = p.stats||{};
+      STAT_DEFS.forEach(s=>{ totalsMap[p.id][s.key] = (totalsMap[p.id][s.key]||0) + (st[s.key]||0); });
+    });
+  });
+
+  const players = Object.values(totalsMap).filter(p=>STAT_DEFS.some(s=>p[s.key]>0));
+  if (players.length===0) return '';
+
+  // Sort by tackles as default
+  players.sort((a,b)=>b.tackles-a.tackles);
+
+  return `
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:18px;margin-bottom:12px">🏆 Season Leaderboard</div>
+    ${STAT_DEFS.map(s=>{
+      const sorted = [...players].sort((a,b)=>b[s.key]-a[s.key]).slice(0,3);
+      if (!sorted[0]||!sorted[0][s.key]) return '';
+      return `
+        <div class="card" style="margin-bottom:10px">
+          <div class="card-title">${s.icon} ${s.full}</div>
+          ${sorted.map((p,i)=>`
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:${i<sorted.length-1?'1px solid var(--jet-border)':'none'}">
+              <div style="font-family:var(--font-head);font-size:20px;font-weight:900;color:${i===0?'var(--jet-gold)':i===1?'#C0C0C0':'#CD7F32'};width:24px;text-align:center">${i+1}</div>
+              <div style="font-family:var(--font-head);font-size:16px;font-weight:700;flex:1">${p.name}</div>
+              <div style="font-family:var(--font-head);font-size:22px;font-weight:900;color:${s.color}">${p[s.key]}</div>
+            </div>`).join('')}
+        </div>`;
+    }).join('')}`;
+}
+
+window.adjustStat = async function(playerId, statKey, delta) {
+  const gs = gameState;
+  if (!gs?.active) {
+    toast('Start a game first to log stats'); return;
+  }
+  const players = [...(gs.players||[])];
+  const pi = players.findIndex(p=>p.id===playerId);
+  if (pi===-1) return;
+  const current = (players[pi].stats||{})[statKey]||0;
+  const newVal = Math.max(0, current+delta);
+  players[pi] = { ...players[pi], stats: { ...(players[pi].stats||{}), [statKey]: newVal } };
+  await updateDoc(doc(DB,'teams',teamId,'meta','activeGame'), { players });
+
+  // Animate the number
+  const allBtns = document.querySelectorAll(`[onclick*="'${playerId}','${statKey}'"]`);
+  allBtns.forEach(b=>{ b.style.transform='scale(1.3)'; setTimeout(()=>b.style.transform='',150); });
+};
+
+// ─── HELPERS ───────────────────────────────────────────
+window.closeModal = function(id) {
+  document.getElementById(id)?.classList.remove('open');
+};
+
+window.toggleEl = function(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = el.style.display==='none'?'block':'none';
+};
+
+function toast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), duration);
+}
+
+function timeAgo(date) {
+  const s = Math.floor((Date.now()-date.getTime())/1000);
+  if (s<60) return 'just now';
+  if (s<3600) return Math.floor(s/60)+'m ago';
+  if (s<86400) return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+function showError(el, msg) {
+  el.textContent = msg; el.style.display = 'block';
+}
+
+</script>
+
+</body>
+</html>
